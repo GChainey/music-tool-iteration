@@ -7,6 +7,18 @@ export interface Exercise {
   category?: string
 }
 
+export interface PracticePlan {
+  id: string
+  name: string
+  description: string
+  exercises: Exercise[]
+  createdDate: string
+  source?: 'text' | 'file' // How this plan was created
+  sourceFile?: string // Original filename if created from file
+  tags?: string[]
+  estimatedDuration: number // Total duration in seconds
+}
+
 export interface PracticeSession {
   id: string
   date: string

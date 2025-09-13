@@ -1,201 +1,82 @@
-"use client"
-
-import { useState, useEffect } from "react"
-import type { Exercise, PracticeSession } from "@/types/practice"
-import { storage } from "@/lib/storage"
-import { ExerciseForm } from "@/components/exercise-form"
-import { ExerciseList } from "@/components/exercise-list"
-import { ExerciseHistory } from "@/components/exercise-history"
-import { PracticeSession as PracticeSessionComponent } from "@/components/practice-session"
-import { SingleExercisePractice } from "@/components/single-exercise-practice"
-import { PracticeHistory } from "@/components/practice-history"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Plus, Music, History, Play, Headphones } from "lucide-react"
-import { RecordingsList } from "@/components/recordings-list"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Music, Guitar, ArrowRight } from "lucide-react"
 
-export default function MusicPracticeTool() {
-  const [exercises, setExercises] = useState<Exercise[]>([])
-  const [showForm, setShowForm] = useState(false)
-  const [editingExercise, setEditingExercise] = useState<Exercise | null>(null)
-  const [practiceSession, setPracticeSession] = useState<Exercise[] | null>(null)
-  const [singleExercise, setSingleExercise] = useState<Exercise | null>(null)
-  const [viewingHistory, setViewingHistory] = useState<Exercise | null>(null)
-  const [activeTab, setActiveTab] = useState("exercises")
-
-  useEffect(() => {
-    setExercises(storage.getExercises())
-  }, [])
-
-  const handleSaveExercise = (exerciseData: Omit<Exercise, "id">) => {
-    if (editingExercise) {
-      const updated = exercises.map((ex) =>
-        ex.id === editingExercise.id ? { ...exerciseData, id: editingExercise.id } : ex,
-      )
-      setExercises(updated)
-      storage.saveExercises(updated)
-      setEditingExercise(null)
-    } else {
-      const newExercise: Exercise = {
-        ...exerciseData,
-        id: Date.now().toString(),
-      }
-      const updated = [...exercises, newExercise]
-      setExercises(updated)
-      storage.saveExercises(updated)
+export default function Home() {
+  const tools = [
+    {
+      title: "Practice Tool",
+      description: "Organize your practice routine, track progress, and build consistent habits. Includes text-to-lesson-plan feature for converting notes into exercises.",
+      icon: Music,
+      href: "/practice-tool",
+      status: "Available"
+    },
+    {
+      title: "Guitar Chord Finder",
+      description: "Find and learn guitar chords with interactive diagrams, fingering positions, and chord progressions.",
+      icon: Guitar,
+      href: "/chord-finder",
+      status: "Coming Soon"
     }
-    setShowForm(false)
-  }
-
-  const handleDeleteExercise = (id: string) => {
-    const updated = exercises.filter((ex) => ex.id !== id)
-    setExercises(updated)
-    storage.saveExercises(updated)
-  }
-
-  const handleEditExercise = (exercise: Exercise) => {
-    setEditingExercise(exercise)
-    setShowForm(true)
-  }
-
-  const handleStartPractice = (selectedExercises: Exercise[]) => {
-    setPracticeSession(selectedExercises)
-  }
-
-  const handleStartSingleExercise = (exercise: Exercise) => {
-    setSingleExercise(exercise)
-  }
-
-  const handleViewHistory = (exercise: Exercise) => {
-    setViewingHistory(exercise)
-  }
-
-  const handleCompleteSession = (session: PracticeSession) => {
-    const sessions = storage.getSessions()
-    storage.saveSessions([...sessions, session])
-    setPracticeSession(null)
-    setSingleExercise(null)
-    setActiveTab("history")
-  }
-
-  const handleExitSession = () => {
-    setPracticeSession(null)
-    setSingleExercise(null)
-  }
-
-  const handleBackFromHistory = () => {
-    setViewingHistory(null)
-  }
-
-  // Show exercise history
-  if (viewingHistory) {
-    return (
-      <div className="container mx-auto p-4">
-        <ExerciseHistory exercise={viewingHistory} onBack={handleBackFromHistory} />
-      </div>
-    )
-  }
-
-  // Show single exercise practice
-  if (singleExercise) {
-    return (
-      <div className="container mx-auto p-4">
-        <SingleExercisePractice
-          exercise={singleExercise}
-          onComplete={handleCompleteSession}
-          onExit={handleExitSession}
-        />
-      </div>
-    )
-  }
-
-  // Show full practice session
-  if (practiceSession) {
-    return (
-      <div className="container mx-auto p-4">
-        <PracticeSessionComponent
-          exercises={practiceSession}
-          onComplete={handleCompleteSession}
-          onExit={handleExitSession}
-        />
-      </div>
-    )
-  }
+  ]
 
   return (
-    <div className="container mx-auto p-4 max-w-[700px]">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2 flex items-center gap-2">
-          <Music className="w-8 h-8" />
-          Music practice tool
+    <div className="container mx-auto p-6 max-w-6xl">
+      <div className="text-center mb-12">
+        <h1 className="text-4xl font-bold mb-4 flex items-center justify-center gap-3">
+          <Music className="w-10 h-10" />
+          Music Tools Suite
         </h1>
-        <p className="text-muted-foreground">
-          Organize your practice routine, track your progress, and build consistent habits.
+        <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+          A comprehensive collection of tools to enhance your musical journey. Practice, learn, and create with our suite of music applications.
         </p>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="exercises" className="flex items-center gap-2">
-            <Play className="w-4 h-4" />
-            exercises
-          </TabsTrigger>
-          <TabsTrigger value="history" className="flex items-center gap-2">
-            <History className="w-4 h-4" />
-            history
-          </TabsTrigger>
-          <TabsTrigger value="recordings" className="flex items-center gap-2">
-            <Headphones className="w-4 h-4" />
-            recordings
-          </TabsTrigger>
-        </TabsList>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+        {tools.map((tool) => (
+          <Card key={tool.title} className="group hover:shadow-lg transition-shadow">
+            <CardHeader>
+              <div className="flex items-center gap-3 mb-2">
+                <tool.icon className="w-8 h-8 text-primary" />
+                <div className="flex-1">
+                  <CardTitle className="text-xl">{tool.title}</CardTitle>
+                  <span className={`text-sm px-2 py-1 rounded-full ${
+                    tool.status === "Available"
+                      ? "bg-green-100 text-green-800"
+                      : "bg-yellow-100 text-yellow-800"
+                  }`}>
+                    {tool.status}
+                  </span>
+                </div>
+              </div>
+              <CardDescription className="text-base">
+                {tool.description}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {tool.status === "Available" ? (
+                <Link href={tool.href}>
+                  <Button className="w-full group-hover:bg-primary/90 transition-colors">
+                    Open Tool
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </Link>
+              ) : (
+                <Button disabled className="w-full">
+                  Coming Soon
+                </Button>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
 
-        <TabsContent value="exercises" className="space-y-6">
-          <div className="flex justify-between items-center">
-            <h2 className="text-2xl font-semibold">Practice exercises</h2>
-            <Button onClick={() => setShowForm(true)} className="flex items-center gap-2">
-              <Plus className="w-4 h-4" />
-              Add exercise
-            </Button>
-          </div>
-
-          {showForm && (
-            <ExerciseForm
-              onSave={handleSaveExercise}
-              onCancel={() => {
-                setShowForm(false)
-                setEditingExercise(null)
-              }}
-              initialData={editingExercise || undefined}
-            />
-          )}
-
-          <ExerciseList
-            exercises={exercises}
-            onEdit={handleEditExercise}
-            onDelete={handleDeleteExercise}
-            onStartPractice={handleStartPractice}
-            onStartSingleExercise={handleStartSingleExercise}
-            onViewHistory={handleViewHistory}
-          />
-        </TabsContent>
-
-        <TabsContent value="history">
-          <div className="mb-6">
-            <h2 className="text-2xl font-semibold">Practice history</h2>
-            <p className="text-muted-foreground">Track your progress and maintain your practice streak.</p>
-          </div>
-          <PracticeHistory logs={storage.getPracticeLogs()} />
-        </TabsContent>
-
-        <TabsContent value="recordings">
-          <div className="mb-6">
-            <h2 className="text-2xl font-semibold">Practice recordings</h2>
-            <p className="text-muted-foreground">Listen to your practice sessions and track your progress.</p>
-          </div>
-          <RecordingsList />
-        </TabsContent>
-      </Tabs>
+      <div className="text-center mt-12">
+        <p className="text-muted-foreground">
+          More tools coming soon! Have a suggestion? Let us know what music tools would help your practice.
+        </p>
+      </div>
     </div>
   )
 }

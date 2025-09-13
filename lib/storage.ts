@@ -1,6 +1,7 @@
-import type { Exercise, PracticeSession, PracticeLog, Recording, ExerciseStats } from "@/types/practice"
+import type { Exercise, PracticePlan, PracticeSession, PracticeLog, Recording, ExerciseStats } from "@/types/practice"
 
 const EXERCISES_KEY = "music-practice-exercises"
+const PRACTICE_PLANS_KEY = "music-practice-plans"
 const SESSIONS_KEY = "music-practice-sessions"
 const DB_NAME = "MusicPracticeDB"
 const DB_VERSION = 1
@@ -49,6 +50,34 @@ export const storage = {
   saveExercises(exercises: Exercise[]): void {
     if (typeof window === "undefined") return
     localStorage.setItem(EXERCISES_KEY, JSON.stringify(exercises))
+  },
+
+  // Practice Plans
+  getPracticePlans(): PracticePlan[] {
+    if (typeof window === "undefined") return []
+    const stored = localStorage.getItem(PRACTICE_PLANS_KEY)
+    return stored ? JSON.parse(stored) : []
+  },
+
+  savePracticePlans(plans: PracticePlan[]): void {
+    if (typeof window === "undefined") return
+    localStorage.setItem(PRACTICE_PLANS_KEY, JSON.stringify(plans))
+  },
+
+  savePracticePlan(plan: PracticePlan): void {
+    const plans = this.getPracticePlans()
+    const existingIndex = plans.findIndex(p => p.id === plan.id)
+    if (existingIndex >= 0) {
+      plans[existingIndex] = plan
+    } else {
+      plans.push(plan)
+    }
+    this.savePracticePlans(plans)
+  },
+
+  deletePracticePlan(id: string): void {
+    const plans = this.getPracticePlans().filter(p => p.id !== id)
+    this.savePracticePlans(plans)
   },
 
   // Sessions
